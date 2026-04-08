@@ -5,10 +5,14 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "huggingface-hub>=1.9.1",
+    "manim>=0.20.1",
+    "manim-slides>=5.5.4",
     "matplotlib>=3.10.8",
     "modal>=1.4.1",
     "pillow>=12.2.0",
     "requests>=2.33.1",
+    "safetensors>=0.7.0",
     "scikit-learn>=1.8.0",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
