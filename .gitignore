@@ -14,3 +14,11 @@ wheels/
 
 
 *.pdf
+
+# manim files
+media/Tex
+media/texts
+media/videos
+
+presentation_assets
+slides/**/*.mp4
