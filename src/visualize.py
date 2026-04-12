@@ -132,12 +132,12 @@ def plot_attention_maps(attn_weights, original_img, num_registers=0, patch_size=
         # Resize attention map to image size
         spatial_attn = Image.fromarray(spatial_attn)
         spatial_attn = spatial_attn.resize(
-            original_img.size, resample=Image.Resampling.BILINEAR
+            original_img.size, resample=Image.Resampling.NEAREST
         )
         spatial_attn = np.array(spatial_attn)
 
         ax.imshow(original_img)
-        ax.imshow(spatial_attn, cmap="jet", alpha=0.5)
+        ax.imshow(spatial_attn, cmap="jet", alpha=0.5, interpolation="nearest")
         ax.set_title(f"{name} Attention")
         ax.axis("off")
 
@@ -168,12 +168,12 @@ def plot_patch_token_norms(features, original_img, num_registers=0):
 
     # Resize norms map to image size
     norms_img = Image.fromarray(patch_norms)
-    norms_img = norms_img.resize(original_img.size, resample=Image.Resampling.BILINEAR)
+    norms_img = norms_img.resize(original_img.size, resample=Image.Resampling.NEAREST)
     norms_img = np.array(norms_img)
 
     ax.imshow(original_img)
     # Overlay the norm heatmap
-    im = ax.imshow(norms_img, cmap="jet", alpha=0.5)
+    im = ax.imshow(norms_img, cmap="jet", alpha=0.5, interpolation="nearest")
 
     ax.set_title("Patch Token L2 Norms")
     ax.axis("off")

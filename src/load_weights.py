@@ -138,8 +138,8 @@ if __name__ == "__main__":
     from model import vit_small_patch14
 
     # Quick test to see if mapping works
-    model = vit_small_patch14(img_size=518, num_registers=0)
+    model = vit_small_patch14(num_registers=0)
     load_dinov2_weights(model, "facebook/dinov2-small")
 
-    model_reg = vit_small_patch14(img_size=518, num_registers=4)
+    model_reg = vit_small_patch14(num_registers=4)
     load_dinov2_weights(model_reg, "facebook/dinov2-with-registers-small")
