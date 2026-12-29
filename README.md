@@ -1,54 +1,57 @@
-# Vision Transformers Need Registers (Replication)
+# Vision Transformers Need Registers: a from-scratch check
 
-This repository contains a PyTorch implementation replicating the core findings of the paper ["Vision Transformers Need Registers"](https://arxiv.org/abs/2309.16588) (ICLR 2024) by Meta AI (FAIR). 
+A plain PyTorch implementation of the DINOv2 vision transformer, with and without
+register tokens, used to look at the attention artifacts described in
+[Vision Transformers Need Registers](https://arxiv.org/abs/2309.16588)
+(Darcet et al., ICLR 2024). It loads the official pretrained weights; nothing is trained here.
 
-The paper shows that large Vision Transformers naturally develop "artifact" tokens—patches in background areas that the model repurposes to store global information. By explicitly adding learnable `[REG]` (register) tokens to the sequence, the model offloads this behavior, resulting in clean, interpretable attention maps and improved dense prediction performance.
+Made for the master's seminar *Advanced Topics in Vision-Language Models* at TUM.
 
-## Project Structure
+## Results
+
+**One background patch takes over the `[CLS]` attention.** In DINOv2-Large without
+registers, a single patch gets 61% (kingfisher) and 35% (cat) of the last block's `[CLS]`
+attention over patches. With 4 registers, no patch gets more than 2%.
+
+![[CLS] attention with and without registers](results/cls-attention.png)
+
+**Its norm gives it away, but not at the output.** On the kingfisher, that patch jumps from a
+norm of 10 at layer 17 to 177 at layer 18 and 601 at layer 23, then falls back among the other
+patches at layer 24. Measuring only the last layer misses it. With registers, one register
+carries the high norm instead, from layer 3 onwards.
+
+![Token norms by layer](results/norms-by-layer.png)
+
+These are two photos and one model size: an illustration, not a benchmark.
+
+**The implementation matches the reference.** Outputs agree with the Hugging Face models to a
+relative error below 1e-5 for Small and Large, with and without registers.
+
+## Run it
+
+```bash
+uv sync
+uv run python src/figures.py                      # the two figures above
+uv run python src/experiment.py                   # per-model plots, Small and Large
+uv run --with transformers python src/verify.py   # compare with the reference
+```
+
+The first run downloads the weights from Hugging Face (about 2.6 GB for all four models).
+Everything runs on a CPU.
+
+## Layout
 
 ```text
-├── src/
-│   ├── model.py       # ViT implementation from scratch with register support
-│   ├── weights.py     # Utility to download and map official DINOv2 weights
-│   └── visualize.py   # Visualization scripts for token norms and attention maps
-├── data/
-│   ├── images/        # Sample images for testing
-│   └── weights/       # Downloaded checkpoint weights
-├── presentations/     # Output directory for generated plots and slides
-└── main.py            # Local and remote (Modal) entrypoint
+src/model.py         ViT with optional register tokens
+src/load_weights.py  maps the official DINOv2 weights onto it
+src/figures.py       the figures above
+src/experiment.py    per-model attention and last-layer norm plots
+src/visualize.py     plotting helpers
+src/verify.py        check against the reference implementation
 ```
 
-## Setup
+## Photos
 
-We use `uv` (or `pip`) for dependency management:
-
-```bash
-uv pip install -r pyproject.toml
-# OR manually:
-pip install torch torchvision matplotlib modal scikit-learn requests pillow
-```
-
-## Usage
-
-This project supports running visualizations locally (on CPU/GPU) or dispatching them to Modal for serverless cloud execution.
-
-### Local Execution
-```bash
-# Run with default sample image using ViT-Small and 4 registers
-python main.py
-
-# Specify model and image
-python main.py --image data/images/my_image.jpg --model vitb14 --registers 4
-```
-
-### Remote Execution via Modal
-If you have limited local compute and have set up Modal:
-```bash
-modal run main.py --remote
-```
-
-## What it Does
-1. Downloads the official pre-trained DINOv2 weights (with registers).
-2. Maps them into our custom, transparent PyTorch ViT implementation.
-3. Extracts the feature norms to prove that the register tokens absorb the high-norm outlier behavior.
-4. Generates interpretable attention maps of the `[CLS]` token and the `[REG]` tokens to the spatial patches.
+Both CC0, from Wikimedia Commons:
+[kingfisher](https://commons.wikimedia.org/wiki/File:Eisvogel_kingfisher.jpg) by Frank-2.0,
+[cat](https://commons.wikimedia.org/wiki/File:A_cat_named_Couscous.jpg) by MarshyBoardwalk.

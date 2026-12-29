@@ -16,8 +16,8 @@ def load_dinov2_weights(model, model_id="facebook/dinov2-small"):
             model_path = hf_hub_download(repo_id=model_id, filename="pytorch_model.bin")
             state_dict = torch.load(model_path, map_location="cpu")
         except Exception as e2:
-            print(f"Failed to download pytorch_model.bin: {e2}")
-            return
+            # Fail loudly: returning here would leave the model randomly initialised.
+            raise RuntimeError(f"Could not load weights for {model_id}") from e2
     else:
         state_dict = safetensors.torch.load_file(model_path)
 

@@ -55,9 +55,7 @@ class Mlp(nn.Module):
         out_features = out_features or in_features
         hidden_features = hidden_features or in_features
         self.fc1 = nn.Linear(in_features, hidden_features)
-        self.act = nn.GELU(
-            approximate="tanh"
-        )  # DINOv2 uses tanh approximation for GELU
+        self.act = nn.GELU()  # DINOv2 uses the exact GELU, not the tanh approximation
         self.fc2 = nn.Linear(hidden_features, out_features)
 
     def forward(self, x):
@@ -214,7 +212,7 @@ def vit_small_patch14(**kwargs):
 
 def vit_base_patch14(**kwargs):
     return VisionTransformer(
-        img_size=518, patch_size=14, embed_dim=768, depth=18, num_heads=12, **kwargs
+        img_size=518, patch_size=14, embed_dim=768, depth=12, num_heads=12, **kwargs
     )
 
 

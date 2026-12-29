@@ -1,6 +1,5 @@
+import argparse
 import os
-import glob
-import torch
 import matplotlib.pyplot as plt
 from model import vit_small_patch14, vit_large_patch14
 from visualize import (
@@ -94,10 +93,6 @@ def run_experiment(image_path, output_dir="experiment_results"):
 
 
 if __name__ == "__main__":
-    # Look for an image in data/images/
-    image_files = glob.glob("data/images/*.*")
-    if not image_files:
-        print("No images found in data/images/. Please place a test image there.")
-    else:
-        # Use the first image found
-        run_experiment(image_files[0])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--image", default="data/images/kingfisher.jpg")
+    run_experiment(parser.parse_args().image)
